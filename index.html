@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Prisma · Panel de cuidado</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous">
+  <link rel="stylesheet" href="prisma.css">
+  <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script>
+  <script defer src="prisma.js"></script>
+</head>
+<body>
+  <header class="top"><div class="wrap top-inner">
+    <a class="brand" href="#inicio"><span class="brand-mark" aria-hidden="true">✚</span><span>Prisma</span></a>
+    <nav aria-label="Secciones"><a href="#inicio">Inicio</a><a href="#ubicacion">Ubicación</a><a href="#apoyo">Red de apoyo</a><a href="#historial">Historial</a></nav>
+    <button id="connect" class="primary" type="button">Conectar Bluetooth</button>
+  </div></header>
+  <main class="wrap" id="inicio">
+    <div class="intro">
+      <div><h1>Panel de cuidado</h1><p>Seguimiento para familiares y cuidadores.</p></div>
+      <button id="demo" type="button">Ver demostración</button>
+    </div>
+    <p id="file-notice" class="notice" hidden>Estás viendo el archivo de Prisma. Para usar el GPS y el mapa, <a href="http://localhost:8765/">abre Prisma en localhost</a>. Si la página no abre, ejecuta Iniciar-Prisma.cmd.</p>
+    <p id="demo-banner" class="notice" hidden>Demostración con datos ficticios. Los registros reales se conservan aparte.</p>
+    <div class="overview">
+      <section class="card status-main" aria-labelledby="general-title">
+        <div class="section-head"><h2 id="general-title">Estado general</h2><button id="edit-check" type="button">Registrar estado</button></div>
+        <p class="status-value" id="check-status">Sin registro</p>
+        <p id="check-meta" class="muted">Última observación ingresada por un cuidador.</p>
+        <p id="check-note" class="check-note" hidden></p>
+      </section>
+      <section class="card status-card" aria-labelledby="gps-title">
+        <h2 id="gps-title">Señal GPS</h2>
+        <p class="status-value small" id="gps-status">Desconectado</p>
+        <p id="gps-meta" class="muted" role="status"></p>
+        <button id="connect-usb" class="usb-option" type="button">Usar USB</button>
+      </section>
+      <section class="card status-card" aria-labelledby="last-title">
+        <h2 id="last-title">Última posición</h2>
+        <p class="status-value small" id="last-time">Sin datos</p>
+        <p class="muted" id="last-coords">A la espera de coordenadas válidas</p>
+      </section>
+    </div>
+    <div class="location-grid" id="ubicacion">
+      <section class="card map-card" aria-labelledby="location-title">
+        <div class="section-head"><h2 id="location-title">Ubicación GPS</h2><button id="center-map" type="button" disabled>Centrar</button></div>
+        <div class="map-frame">
+          <div id="map" aria-label="Mapa de ubicación y recorrido"></div>
+          <p id="map-message" class="map-message">Esperando la primera posición GPS.</p>
+        </div>
+        <div class="map-footer"><span><span class="legend-dot"></span> Última posición</span><span><span class="legend-line"></span> Recorrido registrado</span></div>
+      </section>
+      <section class="card updates-card" aria-labelledby="updates-title">
+        <h2 id="updates-title">Últimas actualizaciones</h2>
+        <p class="muted">Posiciones válidas recibidas</p>
+        <ul id="updates" class="clean-list"></ul>
+        <p id="updates-empty" class="empty">Aún no hay actualizaciones GPS.</p>
+      </section>
+    </div>
+    <div class="details-grid">
+      <section class="card" id="apoyo" aria-labelledby="support-title">
+        <div class="section-head"><h2 id="support-title">Red de apoyo</h2><button id="add-contact" type="button">Añadir contacto</button></div>
+        <p class="muted">Contactos autorizados y teléfonos.</p>
+        <ul id="contacts" class="clean-list"></ul>
+        <p id="contacts-empty" class="empty">Aún no hay contactos autorizados.</p>
+      </section>
+      <section class="card" id="historial" aria-labelledby="history-title">
+        <div class="section-head"><h2 id="history-title">Historial de desplazamiento</h2>
+          <select id="period" aria-label="Periodo del historial"><option value="1">Últimas 24 horas</option><option value="7">Últimos 7 días</option><option value="all">Todo el historial</option></select>
+        </div>
+        <p id="history-count" class="muted"></p>
+        <ul id="history" class="clean-list history-list"></ul>
+        <p id="history-empty" class="empty">Los puntos del recorrido aparecerán aquí.</p>
+      </section>
+    </div>
+    <p class="footnote">Los datos se guardan en este navegador. El registro del cuidador y el GPS se muestran por separado. La detección de caídas no está activada.</p>
+    <p class="notice" id="storage-warning" role="alert" hidden></p>
+  </main>
+  <dialog id="check-dialog">
+    <form id="check-form">
+      <h2>Registrar estado general</h2>
+      <label>Estado observado
+        <select id="check-input" required><option value="stable">Bien según el cuidador</option><option value="review">Requiere revisión</option><option value="help">Necesita ayuda</option></select>
+      </label>
+      <label>Observación <textarea id="note-input" maxlength="280" rows="3"></textarea></label>
+      <div class="actions"><button type="button" data-close="check-dialog">Cancelar</button><button class="primary" type="submit">Guardar</button></div>
+    </form>
+  </dialog>
+  <dialog id="contact-dialog">
+    <form id="contact-form">
+      <h2 id="contact-title">Añadir contacto autorizado</h2>
+      <label>Nombre <input id="name-input" maxlength="80" required></label>
+      <label>Vínculo o función <input id="role-input" maxlength="60" placeholder="Ej. hija, cuidador"></label>
+      <label>Teléfono <input id="phone-input" type="tel" maxlength="25" required></label>
+      <div class="actions"><button type="button" data-close="contact-dialog">Cancelar</button><button class="primary" type="submit">Guardar</button></div>
+    </form>
+  </dialog>
+</body>
+</html>
